@@ -1,0 +1,4 @@
+- `datasets/` holds raw and prepared data. It is git-ignored; never track anything in it.
+- `experiment_runs/` holds training output and any local experiment store. It is git-ignored; never track anything in it.
+- `notebooks/` holds exploration notebooks. Notebooks are outside Ruff and Pyright, but the privacy and secret scans cover them.
+- The trainer never reads the test split. Only an evaluation stage reads it, after training is finished, so models never score themselves.
