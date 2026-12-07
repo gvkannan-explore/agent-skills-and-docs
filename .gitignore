@@ -1,3 +1,5 @@
 .DS_Store
 vendor/
 .backup/
+## Ignoring this avoid public visibility for now.
+skills/resume-adapt/SKILL.md
