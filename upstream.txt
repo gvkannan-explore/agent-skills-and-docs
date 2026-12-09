@@ -1,0 +1,22 @@
+# Upstream skill sources for scripts/sync-skills.sh.
+#
+# source <name> <git-url> <list> [sparse-path...]
+#   Clones <git-url> into vendor/<name>.
+#   <list> says which skills to link (join several with commas):
+#     dir:<path>         every folder under <path> that has a SKILL.md
+#     manifest:<file>    the "skills" array of a plugin.json
+#   [sparse-path...] limits the clone to those folders.
+#
+# skip <name> <skill>
+#   Never link <skill> from source <name>.
+
+source cursor-plugins https://github.com/cursor/plugins.git dir:pstack/skills,dir:teaching/skills pstack teaching
+source claude-plugins-community https://github.com/anthropics/claude-plugins-community.git dir:html-plan/skills html-plan
+source mattpocock-skills https://github.com/mattpocock/skills.git manifest:.claude-plugin/plugin.json
+
+# Matt's tdd keeps the name: implement-spec calls it.
+skip cursor-plugins tdd
+# pstack keeps this name.
+skip mattpocock-skills teach
+# Clashes with the built-in /code-review in Claude Code.
+skip mattpocock-skills code-review

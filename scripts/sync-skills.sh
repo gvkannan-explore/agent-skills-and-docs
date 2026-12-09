@@ -6,6 +6,8 @@
 #   skills/<name>/                 local skills (real folders always win)
 #   ~/.claude/skills/<name>        -> skills/<name>   (Claude Code, Cursor)
 #   ~/.codex/skills/<name>         -> skills/<name>   (Codex, Cursor)
+#   ~/.gemini/config/skills/<name> -> skills/<name>   (Antigravity)
+#   ~/.gemini/skills/<name>        -> skills/<name>   (Gemini CLI)
 #
 # Safe to rerun. It never deletes a real folder or a link it did not make.
 
@@ -23,7 +25,7 @@ Examples:
   scripts/sync-skills.sh --dry-run    # preview
 
 Sources live in upstream.txt. Consumer folders: $SKILL_CONSUMERS, colon-separated
-(default "$HOME/.claude/skills:$HOME/.codex/skills").
+(default "$HOME/.claude/skills:$HOME/.codex/skills:$HOME/.gemini/config/skills:$HOME/.gemini/skills").
 EOF
 }
 
@@ -42,7 +44,7 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 config="$repo/upstream.txt"
 skills="$repo/skills"
 vendor="$repo/vendor"
-consumers="${SKILL_CONSUMERS:-$HOME/.claude/skills:$HOME/.codex/skills}"
+consumers="${SKILL_CONSUMERS:-$HOME/.claude/skills:$HOME/.codex/skills:$HOME/.gemini/config/skills:$HOME/.gemini/skills}"
 
 run() {
   if [ "$dry" = 1 ]; then echo "would: $*"; else "$@"; fi
@@ -174,26 +176,59 @@ for link in "$skills"/*; do
 done
 
 # 3. Link every skill into each consumer folder, and drop links to removed skills.
+verify_errors=0
 IFS=: read -r -a consumer_dirs <<< "$consumers"
 for dest in "${consumer_dirs[@]}"; do
   run mkdir -p "$dest"
+  total=0
+  to_link=0
+  ok=0
+  conflicts=0
+  pruned=0
+  invalid=0
   for skill in $( (cd "$skills" && ls -d */ 2>/dev/null | tr -d /; cat "$planned") | sort -u ); do
+    total=$((total + 1))
     src="$skills/$skill"
     link="$dest/$skill"
+    if ! grep -qx "$skill" "$planned" && [ ! -f "$src/SKILL.md" ]; then
+      warn "$src is missing SKILL.md"
+      invalid=$((invalid + 1))
+      verify_errors=$((verify_errors + 1))
+    fi
     if [ -L "$link" ]; then
-      [ "$(readlink "$link")" = "$src" ] || warn "$link points elsewhere; leaving it"
+      if [ "$(readlink "$link")" = "$src" ]; then
+        ok=$((ok + 1))
+      else
+        warn "$link points elsewhere; leaving it"
+        conflicts=$((conflicts + 1))
+      fi
     elif [ -e "$link" ]; then
       warn "$link is a real folder; leaving it"
+      conflicts=$((conflicts + 1))
     else
       echo "link $link"
       run ln -s "$src" "$link"
+      to_link=$((to_link + 1))
     fi
   done
   for link in "$dest"/*; do
     if [ -L "$link" ] && [ ! -e "$link" ]; then
       case "$(readlink "$link")" in
-        "$skills"/*) exists "$(basename "$link")" && continue; echo "prune $link"; run rm "$link" ;;
+        "$skills"/*)
+          exists "$(basename "$link")" && continue
+          echo "prune $link"
+          run rm "$link"
+          pruned=$((pruned + 1))
+          ;;
       esac
     fi
   done
+  if [ "$dry" = 1 ]; then
+    echo "verify [dry-run] $dest: $total skills ($to_link to link, $ok already linked, $conflicts skipped/conflicts, $pruned to prune, $invalid invalid)"
+  fi
 done
+
+if [ "$dry" = 1 ] && [ "$verify_errors" -gt 0 ]; then
+  echo "error: dry-run verification failed with $verify_errors invalid skill target(s)" >&2
+  exit 1
+fi
