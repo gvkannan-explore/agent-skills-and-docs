@@ -1,0 +1,3 @@
+interface:
+  display_name: "Init repo"
+  short_description: "Bootstrap a Python repo with guardrails, docs, and CI"
