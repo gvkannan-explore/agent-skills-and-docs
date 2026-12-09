@@ -82,7 +82,7 @@ The "Cursor-specific" column is `yes` when the file has `cursor` metadata. Many 
 
 ## Bundled `.skill` archives
 
-The root holds three zipped skills: `html-plan.skill`, `linkedin-outreach.skill`, and `resume-adapt.skill`. `html-plan` includes a built runtime (`htmlplan.js`, `htmlplan.css`), so its zip is the only copy of those files here.
+The root holds one zipped skill, `html-plan.skill`. `html-plan` includes a built runtime (`htmlplan.js`, `htmlplan.css`), so its zip is the only copy of those files here.
 
 ## Installing
 
