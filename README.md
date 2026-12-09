@@ -4,12 +4,14 @@ Central place for agent skills, plugins, mods, and instructions, plus a place-ho
 
 ## Skills
 
-`skills/` holds two kinds of entries:
+Skills come from two places:
 
-- **Upstream skills** are symlinks into `vendor/`, which holds gitignored clones of [pstack](https://github.com/cursor/plugins/tree/main/pstack/skills) and [mattpocock/skills](https://github.com/mattpocock/skills). `upstream.txt` lists the sources and the skills to skip. Do not edit these here, because a pull overwrites them.
-- **Local skills** are real folders, such as `adhd`, `eli5`, `learn`, and `deslop`. A local folder always wins over an upstream skill with the same name.
+- **Local skills** are real folders in `skills/`, such as `adhd`, `eli5`, `learn`, and `deslop`. These are the only skills committed here. A local skill always wins over an upstream skill with the same name.
+- **Upstream skills** stay in `vendor/`, which holds gitignored clones of [pstack](https://github.com/cursor/plugins/tree/main/pstack/skills), [mattpocock/skills](https://github.com/mattpocock/skills), [html-plan](https://github.com/anthropics/claude-plugins-community), and [evals-skills](https://github.com/ai-evals-course/evals-skills) by Hamel Husain and Shreya Shankar. `upstream.txt` lists the sources, the commit each one is pinned to, and the skills to skip. Do not edit these clones, because a sync overwrites them.
 
-To update, run `scripts/sync-skills.sh`. It pulls each upstream, links new skills into `skills/`, removes links to skills deleted upstream, and links every skill into `~/.claude/skills` (Claude Code, Cursor) and `~/.codex/skills` (Codex, Cursor). Use `--dry-run` to preview it. The script is safe to rerun.
+To install or update, run `scripts/sync-skills.sh`. It checks out each upstream at its pinned commit and links every local and upstream skill into `~/.claude/skills` (Claude Code, Cursor), `~/.codex/skills` (Codex, Cursor), `~/.gemini/config/skills` (Antigravity), and `~/.gemini/skills` (Gemini CLI). It removes links to skills that are gone or skipped. Use `--dry-run` to preview it. The script is safe to rerun.
+
+To take upstream changes, run `scripts/sync-skills.sh --check-updates`. It prints each source's pinned commit, the newest upstream commit, and a link to the diff between them. Read the diff, then edit that source's `pin` line in `upstream.txt` and sync again.
 
 The table below predates the sync setup and lists only the original skills.
 
@@ -86,14 +88,9 @@ The root holds one zipped skill, `html-plan.skill`. `html-plan` includes a built
 
 ## Installing
 
-On this machine, each directory under `~/.codex/skills/` is a symlink to the matching directory in this repository's `skills/`. Edit the files here or through the symlinks. Keep this repository at its current location, or recreate the symlinks after moving it.
+On this machine, each directory in the agents' skills folders is a symlink into this repository's `skills/` or `vendor/`. Edit local skills here or through the symlinks. Keep this repository at its current location, or rerun `scripts/sync-skills.sh` after moving it.
 
-To link a skill on a fresh installation, run this from the repository root when the destination does not already exist:
-
-```sh
-mkdir -p ~/.codex/skills
-ln -s "$PWD/skills/<name>" ~/.codex/skills/<name>
-```
+On a fresh installation, clone this repository and run `scripts/sync-skills.sh` from its root.
 
 Keep each skill's supporting files inside its directory. Add new skills under `skills/<name>/`. Managed system skills, installed plugins, and synced application caches stay outside this repository.
 

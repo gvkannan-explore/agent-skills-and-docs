@@ -105,6 +105,19 @@ def codex_events():
                     yield "codex", "read", name, t, path
 
 
+def repo_skills():
+    """Local skills in skills/, plus upstream skills that sync-skills.sh linked from vendor/."""
+    names = {n for n in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, n, "SKILL.md"))}
+    vendor = os.path.join(os.path.realpath(REPO), "vendor") + os.sep
+    linked = os.path.expanduser("~/.claude/skills")
+    if os.path.isdir(linked):
+        for n in os.listdir(linked):
+            target = os.path.realpath(os.path.join(linked, n))
+            if target.startswith(vendor) and os.path.isfile(os.path.join(target, "SKILL.md")):
+                names.add(n)
+    return sorted(names)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--days", type=int, default=30, help="window in days (default 30)")
@@ -113,7 +126,7 @@ def main():
     opts = ap.parse_args()
 
     since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=opts.days)
-    inventory = sorted(n for n in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, n, "SKILL.md")))
+    inventory = repo_skills()
     stats = collections.defaultdict(lambda: {"command": 0, "model": 0, "read": 0, "sessions": set(), "last": None, "agents": set()})
 
     events = [e for e in list(claude_events()) + list(codex_events()) if e[3] and e[3] >= since and e[2] not in BUILTINS]
@@ -147,7 +160,7 @@ def main():
         print()
         return
 
-    print(f"Skill use in the last {opts.days} days ({len(used)} of {len(inventory)} skills in skills/ used)")
+    print(f"Skill use in the last {opts.days} days ({len(used)} of {len(inventory)} skills in this repo used)")
     print(f"Left out the reads of {len(surveys)} survey session(s).\n")
     print(f"{'skill':<34}{'sessions':>9}{'/cmd':>6}{'model':>7}{'read':>6}  {'last':<11} agents")
     for r in used:
@@ -155,7 +168,7 @@ def main():
     print(f"\nNot used in {opts.days} days ({len(unused)}):")
     print("  " + ", ".join(unused))
     if outside:
-        print("\nUsed, but not in skills/ (plugins and built-ins):")
+        print("\nUsed, but not in this repo (plugins and built-ins):")
         print("  " + ", ".join(f"{r['skill']} ({r['sessions']})" for r in outside))
 
 

@@ -7,12 +7,25 @@
 #     manifest:<file>    the "skills" array of a plugin.json
 #   [sparse-path...] limits the clone to those folders.
 #
+# pin <name> <commit>
+#   Check out source <name> at this full 40-character commit hash. A source
+#   without a pin is pulled to its newest commit on every sync. To move a pin,
+#   run `scripts/sync-skills.sh --check-updates`, read the diff it links, then
+#   edit the hash here.
+#
 # skip <name> <skill>
 #   Never link <skill> from source <name>.
 
 source cursor-plugins https://github.com/cursor/plugins.git dir:pstack/skills,dir:teaching/skills pstack teaching
 source claude-plugins-community https://github.com/anthropics/claude-plugins-community.git dir:html-plan/skills html-plan
 source mattpocock-skills https://github.com/mattpocock/skills.git manifest:.claude-plugin/plugin.json
+# Evals skills by Hamel Husain and Shreya Shankar (AI Evals course).
+source evals-skills https://github.com/ai-evals-course/evals-skills.git dir:skills
+
+pin cursor-plugins 837719080ab799afe01f1ed142f0feb64a6302bf
+pin claude-plugins-community 24479d5a1fb7a1c4f068a6d3b74d0c0fbc1acfda
+pin mattpocock-skills adadb05629fd2a12717e1db6b4aa698116b6c3c9
+pin evals-skills 80d5f7b0127c7572ed9e9339937adbfd7240ffeb
 
 # Matt's tdd keeps the name: implement-spec calls it.
 skip cursor-plugins tdd
