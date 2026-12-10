@@ -21,11 +21,15 @@ source claude-plugins-community https://github.com/anthropics/claude-plugins-com
 source mattpocock-skills https://github.com/mattpocock/skills.git manifest:.claude-plugin/plugin.json
 # Evals skills by Hamel Husain and Shreya Shankar (AI Evals course).
 source evals-skills https://github.com/ai-evals-course/evals-skills.git dir:skills
+# Research and skill-authoring skills by Logan Thorneloe (MIT): source-audit,
+# find-evidence, voice, skill-refiner. Statically scanned at this pin on 2026-12-10.
+source loganthorneloe-skills https://github.com/loganthorneloe/skills.git dir:skills/rtg/research,dir:skills/rtg skills/rtg
 
 pin cursor-plugins 837719080ab799afe01f1ed142f0feb64a6302bf
 pin claude-plugins-community 24479d5a1fb7a1c4f068a6d3b74d0c0fbc1acfda
 pin mattpocock-skills adadb05629fd2a12717e1db6b4aa698116b6c3c9
 pin evals-skills 80d5f7b0127c7572ed9e9339937adbfd7240ffeb
+pin loganthorneloe-skills b1a949bd8a409d05ee3b119bf2220236d4edfa78
 
 # Matt's tdd keeps the name: implement-spec calls it.
 skip cursor-plugins tdd
@@ -33,3 +37,5 @@ skip cursor-plugins tdd
 skip mattpocock-skills teach
 # Clashes with the built-in /code-review in Claude Code.
 skip mattpocock-skills code-review
+# Not adopted: heavy HTML-report pipeline that overlaps learn.
+skip loganthorneloe-skills break-it-down
